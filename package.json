@@ -1,0 +1,14 @@
+{
+  "name": "keyforge",
+  "version": "1.0.0",
+  "description": "Generate asymmetric cryptographic key pairs (RSA, ECDSA, EdDSA) for JWT signing. Export as JWKS, PEM, PKCS#8 formats with instant key validation.",
+  "main": "api/process.js",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "vercel-build": "echo 'Build complete'"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

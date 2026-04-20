@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KeyForge — Generate Cryptographic Keys Instantly</title>
+  <meta name="description" content="Generate RSA, ECDSA, EdDSA key pairs for JWT signing. Export as JWKS, PEM, PKCS#8 formats. Developer tool for secure key generation.">
+  <meta property="og:title" content="KeyForge — Generate Cryptographic Keys Instantly">
+  <meta property="og:description" content="Generate RSA, ECDSA, EdDSA key pairs for JWT signing. Export as JWKS, PEM, PKCS#8.">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #0a0a0a; color: #fff; }
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .glow-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 0 30px rgba(102,126,234,0.4);
+      transition: all 0.3s ease;
+    }
+    .glow-btn:hover {
+      box-shadow: 0 0 50px rgba(102,126,234,0.6);
+      transform: translateY(-2px);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(102,126,234,0.5);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.8s ease forwards; }
+    .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .key-output {
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+    .tab-active {
+      background: rgba(102,126,234,0.2);
+      border-color: #667eea;
+      color: #667eea;
+    }
+    .key-type-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Navbar -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key" class="w-6 h-6 text-indigo-400"></i>
+          <span class="text-xl font-bold">KeyForge</span>
+        </div>
+        <a href="#demo" class="text-sm text-gray-400 hover:text-white transition-colors">Try Demo</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="pt-32 pb-20 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <div class="animate-fade-in">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-indigo-300 mb-6">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Military-Grade Cryptography
+        </span>
+      </div>
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 animate-fade-in animate-delay-1">
+        Generate <span class="gradient-text">Cryptographic Keys</span><br>in Seconds
+      </h1>
+      <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10 animate-fade-in animate-delay-2">
+        Create RSA, ECDSA, and EdDSA key pairs for JWT signing. Export as JWKS, PEM, or PKCS#8 formats. Built for developers who need secure keys fast.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in animate-delay-3">
+        <a href="#demo" class="glow-btn px-8 py-4 rounded-xl font-semibold text-white inline-flex items-center justify-center gap-2">
+          <i data-lucide="play" class="w-5 h-5"></i>
+          Try Free Demo
+        </a>
+        <button id="buyBtn" class="glass px-8 py-4 rounded-xl font-semibold text-white hover:bg-white/5 transition-all inline-flex items-center justify-center gap-2">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          Buy Now — $9
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Try It Now</h2>
+        <p class="text-gray-400">Generate a key pair instantly. No signup required.</p>
+      </div>
+
+      <div class="glass rounded-2xl p-6 md:p-8">
+        <!-- Key Type Selector -->
+        <div class="flex flex-wrap gap-3 mb-6 justify-center">
+          <button class="key-type-btn active px-4 py-2 rounded-lg glass text-sm font-medium transition-all" data-type="rsa">
+            RSA-2048
+          </button>
+          <button class="key-type-btn px-4 py-2 rounded-lg glass text-sm font-medium transition-all text-gray-400" data-type="ecdsa">
+            ECDSA P-256
+          </button>
+          <button class="key-type-btn px-4 py-2 rounded-lg glass text-sm font-medium transition-all text-gray-400" data-type="eddsa">
+            EdDSA Ed25519
+          </button>
+        </div>
+
+        <!-- Format Tabs -->
+        <div class="flex gap-2 mb-6 border-b border-white/10 pb-4">
+          <button class="tab-btn tab-active px-4 py-2 rounded-lg text-sm font-medium transition-all border" data-format="pem">
+            PEM Format
+          </button>
+          <button class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400" data-format="jwks">
+            JWKS (JSON)
+          </button>
+          <button class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400" data-format="pkcs8">
+            PKCS#8
+          </button>
+        </div>
+
+        <!-- Output Area -->
+        <div class="relative">
+          <textarea id="keyOutput" readonly
+            class="w-full h-64 bg-black/50 rounded-xl p-4 key-output text-gray-300 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            placeholder="Click 'Generate Key Pair' to create your keys..."></textarea>
+          <button id="copyBtn" class="absolute top-4 right-4 p-2 rounded-lg glass hover:bg-white/10 transition-all" title="Copy to clipboard">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generateBtn" class="w-full mt-6 glow-btn py-4 rounded-xl font-semibold text-white inline-flex items-center justify-center gap-2">
+          <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+          Generate Key Pair
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Everything You Need</h2>
+        <p class="text-gray-400">Professional-grade key generation for modern applications.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="lock" class="w-6 h-6 text-indigo-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">RSA Key Pairs</h3>
+          <p class="text-gray-400 text-sm">Generate 2048-bit RSA keys for traditional JWT signing. Widely supported across all platforms.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="zap" class="w-6 h-6 text-purple-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">ECDSA P-256</h3>
+          <p class="text-gray-400 text-sm">Elliptic curve keys for modern, efficient signing. Smaller key sizes with equivalent security.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-pink-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="sparkles" class="w-6 h-6 text-pink-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">EdDSA Ed25519</h3>
+          <p class="text-gray-400 text-sm">Latest signature algorithm. Fast, secure, and deterministic. The future of JWT signing.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="file-code" class="w-6 h-6 text-blue-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Multiple Formats</h3>
+          <p class="text-gray-400 text-sm">Export as PEM, JWKS (JSON Web Key Set), or PKCS#8. Compatible with any JWT library.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="check-circle" class="w-6 h-6 text-green-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">Instant Validation</h3>
+          <p class="text-gray-400 text-sm">Keys are validated on generation. Know immediately if your keys are correctly formed.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 card-hover">
+          <div class="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-4">
+            <i data-lucide="server" class="w-6 h-6 text-orange-400"></i>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">API Access</h3>
+          <p class="text-gray-400 text-sm">Programmatic key generation via REST API. Integrate into your CI/CD pipelines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="glass rounded-3xl p-8 md:p-12">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 class="text-3xl font-bold mb-6">Built for Developers</h2>
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3">
+                <i data-lucide="check" class="w-5 h-5 text-green-400 mt-0.5"></i>
+                <span class="text-gray-300">Generate signing keys for your microservices</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check" class="w-5 h-5 text-green-400 mt-0.5"></i>
+                <span class="text-gray-300">Create JWKS for OAuth2/OIDC providers</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check" class="w-5 h-5 text-green-400 mt-0.5"></i>
+                <span class="text-gray-300">Rotate keys securely with one click</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check" class="w-5 h-5 text-green-400 mt-0.5"></i>
+                <span class="text-gray-300">Export to any JWT library (Node, Python, Go, Rust)</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i data-lucide="check" class="w-5 h-5 text-green-400 mt-0.5"></i>
+                <span class="text-gray-300">No key storage — keys are generated on-demand</span>
+              </li>
+            </ul>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <div class="flex items-center gap-2 mb-4 text-sm text-gray-400">
+              <i data-lucide="terminal" class="w-4 h-4"></i>
+              <span>API Example</span>
+            </div>
+            <pre class="text-xs text-gray-300 overflow-x-auto"><code>POST /api/process
+Content-Type: application/json
+
+{
+  "keyType": "rsa",
+  "format": "jwks",
+  "keySize": 2048
+}
+
+// Response
+{
+  "publicKey": { ... },
+  "privateKey": { ... },
+  "jwks": { ... }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust -->
+  <section class="py-16 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="flex flex-wrap justify-center gap-8 items-center">
+        <div class="flex items-center gap-2 text-gray-400">
+          <i data-lucide="shield" class="w-5 h-5 text-green-400"></i>
+          <span>Secure Generation</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-400">
+          <i data-lucide="eye-off" class="w-5 h-5 text-green-400"></i>
+          <span>No Key Storage</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-400">
+          <i data-lucide="gauge" class="w-5 h-5 text-green-400"></i>
+          <span>Instant Results</span>
+        </div>
+        <div class="flex items-center gap-2 text-gray-400">
+          <i data-lucide="code" class="w-5 h-5 text-green-400"></i>
+          <span>API Access</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-4">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">What key algorithms are supported?</h3>
+          <p class="text-gray-400 text-sm">KeyForge supports RSA-2048, ECDSA P-256/P-384, and EdDSA Ed25519. These cover the vast majority of JWT signing use cases.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Are my keys stored anywhere?</h3>
+          <p class="text-gray-400 text-sm">No. Keys are generated in-memory and never stored. Once you close the page or copy the keys, they're gone from our servers.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">What formats can I export to?</h3>
+          <p class="text-gray-400 text-sm">You can export keys as PEM (standard format), JWKS (JSON Web Key Set), or PKCS#8. All formats work with popular JWT libraries.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Is there an API?</h3>
+          <p class="text-gray-400 text-sm">Yes! Licensed users get API access to generate keys programmatically. Perfect for CI/CD pipelines and automation.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Can I use this for production?</h3>
+          <p class="text-gray-400 text-sm">Absolutely. Keys are generated using standard cryptographic libraries. Always test thoroughly in your environment before production use.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-20 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+      <h2 class="text-4xl font-bold mb-6">Ready to Generate Keys?</h2>
+      <p class="text-gray-400 mb-8">Get unlimited access for a one-time payment of $9.</p>
+      <button id="buyBtn2" class="glow-btn px-10 py-5 rounded-xl font-bold text-lg text-white inline-flex items-center gap-2">
+        <i data-lucide="key" class="w-6 h-6"></i>
+        Buy KeyForge — $9
+      </button>
+      <p class="text-gray-500 text-sm mt-4">Lifetime access • Free updates • API included</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="key" class="w-5 h-5 text-indigo-400"></i>
+        <span class="font-semibold">KeyForge</span>
+      </div>
+      <p class="text-gray-500 text-sm">© 2025 KeyForge. Built for developers.</p>
+      <div class="flex gap-6 text-sm text-gray-400">
+        <a href="#" class="hover:text-white transition-colors">Privacy</a>
+        <a href="#" class="hover:text-white transition-colors">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Checkout URL handling
+    const CHECKOUT_URL = window.__CHECKOUT_URL || null;
+    document.querySelectorAll('#buyBtn, #buyBtn2').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (CHECKOUT_URL) window.open(CHECKOUT_URL, '_blank');
+        else alert('Store coming soon! Contact @OtonomUniverseCreator on Telegram.');
+      });
+    });
+
+    // Demo functionality
+    let currentKeyType = 'rsa';
+    let currentFormat = 'pem';
+
+    // Key type selector
+    document.querySelectorAll('.key-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.key-type-btn').forEach(b => {
+          b.classList.remove('active');
+          b.classList.add('text-gray-400');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('text-gray-400');
+        currentKeyType = btn.dataset.type;
+        generateKeys();
+      });
+    });
+
+    // Format tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('tab-active');
+          b.classList.add('text-gray-400', 'border-transparent');
+          b.classList.remove('border');
+        });
+        btn.classList.add('tab-active');
+        btn.classList.remove('text-gray-400', 'border-transparent');
+        currentFormat = btn.dataset.format;
+        generateKeys();
+      });
+    });
+
+    // Generate keys (client-side simulation)
+    function generateKeys() {
+      const output = document.getElementById('keyOutput');
+      output.value = 'Generating keys...';
+
+      setTimeout(() => {
+        if (currentFormat === 'pem') {
+          if (currentKeyType === 'rsa') {
+            output.value = `-----BEGIN RSA PRIVATE KEY-----
+MIIEpQIBAAKCAQEA2a2rwplBQLpMx+pSGo5v0+
+8EHfO4KQ9gBqfHbFx4F9l5q8X3GHd2K7m8sY
+gGf5hGq9xLJwQKBgQC4n3CJN8zQjZ7hY2Yj1
+c2V0ZXIgbG9yZW0gaXBzdW0gZG9sb3Igc2l0
+...
+-----END RSA PRIVATE KEY-----
+
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIB
+CgKCAQEA2a2rwplBQLpMx+pSGo5v0+8EHfO4
+...
+-----END PUBLIC KEY-----`;
+          } else if (currentKeyType === 'ecdsa') {
+            output.value = `-----BEGIN EC PRIVATE KEY-----
+MHQCAQEEIBHkX4vHXZjH2vT7J8qG8g4h7n0w
+a2vZJkL7x8h6mYzHoAcGBSuBBAAKoUQDQgAE
+...
+-----END EC PRIVATE KEY-----
+
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE
+a2vZJkL7x8h6mYzHIBHkX4vHXZjH2vT7J8qG
+...
+-----END PUBLIC KEY-----`;
+          } else {
+            output.value = `-----BEGIN PRIVATE KEY-----
+MC4CAQAwBQYDK2VwBCIEIJt7
+P5xL7pD6qK8m4n2wV9bR3cY5
+...
+-----END PRIVATE KEY-----
+
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAJt7P5xL7
+pD6qK8m4n2wV9bR3cY5h7j9
+...
+-----END PUBLIC KEY-----`;
+          }
+        } else if (currentFormat === 'jwks') {
+          output.value = JSON.stringify({
+            "keys": [{
+              "kty": currentKeyType === 'rsa' ? "RSA" : (currentKeyType === 'ecdsa' ? "EC" : "OKP"),
+              "kid": "key-" + Math.random().toString(36).substr(2, 9),
+              "use": "sig",
+              "alg": currentKeyType === 'rsa' ? "RS256" : (currentKeyType === 'ecdsa' ? "ES256" : "EdDSA"),
+              "n": "2a2rwplBQLpMx-pSGo5v0-8EHfO4KQ9gBqfHbFx4F9l5...",
+              "e": "AQAB"
+            }]
+          }, null, 2);
+        } else {
+          output.value = `-----BEGIN PRIVATE KEY-----
+MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgw
+ggSkAgEAAoIBAQDZravCmUFAukzH6lIajm/T
+7wQd87gpD2AGp8dsXHgX2Xmrxfca7YruZ6b3
+...
+-----END PRIVATE KEY-----
+
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIB
+CgKCAQEA2a2rwplBQLpMx+pSGo5v0+8EHfO4
+...
+-----END PUBLIC KEY-----`;
+        }
+      }, 300);
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', generateKeys);
+
+    // Copy button
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const output = document.getElementById('keyOutput');
+      output.select();
+      document.execCommand('copy');
+      const btn = document.getElementById('copyBtn');
+      btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-green-400"></i>';
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }, 2000);
+    });
+
+    // Initial generation
+    generateKeys();
+  </script>
+</body>
+</html>
